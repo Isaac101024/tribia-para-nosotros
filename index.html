@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trivia de Pareja 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  transition: background 0.6s ease;
+}
+
+body.theme-kamyla {
+  background: #1a0a1e;
+  --accent: #e879f9;
+  --accent2: #a855f7;
+  --accent-soft: rgba(232,121,249,0.12);
+  --accent-border: rgba(232,121,249,0.3);
+  --surface: #1f0d26;
+  --surface2: #2a1333;
+  --text: #f3e8ff;
+  --text-muted: #b084cc;
+  --correct: #86efac;
+  --correct-bg: rgba(134,239,172,0.12);
+  --correct-border: rgba(134,239,172,0.4);
+  --wrong: #fca5a5;
+  --wrong-bg: rgba(252,165,165,0.10);
+  --wrong-border: rgba(252,165,165,0.35);
+  --grad: linear-gradient(135deg, #e879f9, #a855f7);
+  --grad-title: linear-gradient(135deg, #f0abfc, #c084fc);
+}
+
+body.theme-isaac {
+  background: #0a101e;
+  --accent: #38bdf8;
+  --accent2: #6366f1;
+  --accent-soft: rgba(56,189,248,0.10);
+  --accent-border: rgba(56,189,248,0.28);
+  --surface: #0d1526;
+  --surface2: #131f33;
+  --text: #e0f2fe;
+  --text-muted: #7aafcc;
+  --correct: #86efac;
+  --correct-bg: rgba(134,239,172,0.12);
+  --correct-border: rgba(134,239,172,0.4);
+  --wrong: #fca5a5;
+  --wrong-bg: rgba(252,165,165,0.10);
+  --wrong-border: rgba(252,165,165,0.35);
+  --grad: linear-gradient(135deg, #38bdf8, #6366f1);
+  --grad-title: linear-gradient(135deg, #7dd3fc, #a5b4fc);
+}
+
+/* ─── SELECTOR ─── */
+#selector {
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+  animation: fadeUp 0.5s ease;
+}
+
+.sel-emoji {
+  font-size: 52px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.sel-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  color: #f3e8ff;
+  margin-bottom: 8px;
+}
+
+.sel-sub {
+  font-size: 14px;
+  color: #b084cc;
+  margin-bottom: 36px;
+}
+
+.sel-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.sel-card {
+  border: none;
+  border-radius: 20px;
+  padding: 28px 16px 24px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.sel-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+.sel-card:active { transform: scale(0.97); }
+
+.sel-card.kamyla { background: linear-gradient(135deg, #3b0764, #6b21a8); }
+.sel-card.isaac  { background: linear-gradient(135deg, #0c1a40, #1e3a8a); }
+
+.sel-card-emoji { font-size: 40px; display: block; margin-bottom: 12px; }
+.sel-card-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  display: block;
+  margin-bottom: 4px;
+}
+.sel-card-hint { font-size: 12px; color: rgba(255,255,255,0.6); }
+
+/* ─── GAME ─── */
+#game {
+  display: none;
+  width: 100%;
+  max-width: 640px;
+  animation: fadeUp 0.4s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* top bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.player-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.player-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  background: var(--surface2);
+  border: 1.5px solid var(--accent-border);
+  box-shadow: 0 0 14px var(--accent-soft);
+}
+.player-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stats-row {
+  display: flex;
+  gap: 10px;
+}
+.stat-pill {
+  background: var(--surface);
+  border: 0.5px solid var(--accent-border);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.stat-pill span { color: var(--text); font-weight: 600; }
+
+/* progress */
+.progress-track {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--grad);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+/* question card */
+.q-card {
+  background: var(--surface);
+  border: 0.5px solid var(--accent-border);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.q-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--grad);
+}
+.q-num {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.q-text {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(16px, 3vw, 20px);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+/* options */
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.opt {
+  background: var(--surface);
+  border: 0.5px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 13px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  line-height: 1.4;
+}
+.opt:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+.opt:active:not(:disabled) { transform: scale(0.98); }
+.opt-letter {
+  flex-shrink: 0;
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  background: var(--surface2);
+  border: 0.5px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-family: 'Syne', sans-serif;
+}
+.opt.correct { background: var(--correct-bg); border-color: var(--correct-border); }
+.opt.correct .opt-letter { background: #16a34a; color: #fff; border-color: #16a34a; }
+.opt.wrong   { background: var(--wrong-bg);   border-color: var(--wrong-border); }
+.opt.wrong .opt-letter   { background: #dc2626; color: #fff; border-color: #dc2626; }
+.opt:disabled { cursor: default; transform: none !important; }
+
+/* open input */
+.open-input-wrap {
+  background: var(--surface);
+  border: 0.5px solid var(--accent-border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.open-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  display: block;
+}
+.open-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 0.5px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s;
+  min-height: 72px;
+}
+.open-input:focus { border-color: var(--accent); }
+.open-input::placeholder { color: var(--text-muted); }
+.open-submit {
+  margin-top: 10px;
+  width: 100%;
+  padding: 11px;
+  background: var(--grad);
+  border: none;
+  border-radius: 10px;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.open-submit:hover { opacity: 0.85; }
+
+/* next btn */
+.next-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--grad);
+  border: none;
+  border-radius: 14px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  display: none;
+  letter-spacing: 0.02em;
+}
+.next-btn:hover { opacity: 0.86; transform: translateY(-1px); }
+
+/* feedback bubble */
+.feedback {
+  background: var(--surface);
+  border: 0.5px solid var(--accent-border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 12px;
+  line-height: 1.5;
+  display: none;
+  animation: fadeUp 0.3s ease;
+}
+.feedback.visible { display: block; }
+.feedback .emoji { font-size: 18px; margin-right: 6px; }
+
+/* ─── END SCREEN ─── */
+#end {
+  display: none;
+  text-align: center;
+  animation: fadeUp 0.5s ease;
+}
+#end.visible { display: block; }
+
+.end-heart { font-size: 56px; margin-bottom: 12px; display: block; animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+
+.end-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 800;
+  background: var(--grad-title);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  line-height: 1.15;
+}
+.end-score {
+  font-family: 'Syne', sans-serif;
+  font-size: 64px;
+  font-weight: 800;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin: 14px 0;
+}
+.end-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+.end-msg {
+  background: var(--surface);
+  border: 0.5px solid var(--accent-border);
+  border-radius: 16px;
+  padding: 20px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text);
+  margin-bottom: 28px;
+  font-style: italic;
+}
+
+/* open answers review */
+.open-answers {
+  background: var(--surface);
+  border: 0.5px solid var(--accent-border);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+.open-answers-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.open-answer-item {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 0.5px solid rgba(255,255,255,0.06);
+}
+.open-answer-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.open-answer-q { font-size: 13px; color: var(--text-muted); margin-bottom: 5px; }
+.open-answer-a { font-size: 15px; color: var(--text); font-weight: 500; }
+
+.end-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+.btn-restart {
+  padding: 13px 28px;
+  background: var(--grad);
+  border: none;
+  border-radius: 12px;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-restart:hover { opacity: 0.85; }
+
+.btn-switch {
+  padding: 13px 28px;
+  background: transparent;
+  border: 1.5px solid var(--accent);
+  border-radius: 12px;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-switch:hover { background: var(--accent-soft); }
+
+@media (max-width: 480px) {
+  .options { grid-template-columns: 1fr; }
+  .sel-cards { grid-template-columns: 1fr 1fr; }
+  .stats-row { gap: 6px; }
+  .stat-pill { padding: 4px 8px; font-size: 12px; }
+}
+</style>
+</head>
+<body class="theme-kamyla">
+
+<!-- SELECTOR -->
+<div id="selector">
+  <span class="sel-emoji">💖</span>
+  <div class="sel-title">Trivia de Pareja</div>
+  <div class="sel-sub">¿Quién conoce mejor al otro? Elige tu versión 👇</div>
+  <div class="sel-cards">
+    <button class="sel-card kamyla" onclick="startGame('kamyla')">
+      <span class="sel-card-emoji">🌸</span>
+      <span class="sel-card-name">Kamyla</span>
+      <span class="sel-card-hint">¿Qué tanto conoces a Isaac?</span>
+    </button>
+    <button class="sel-card isaac" onclick="startGame('isaac')">
+      <span class="sel-card-emoji">⚡</span>
+      <span class="sel-card-name">Isaac</span>
+      <span class="sel-card-hint">¿Qué tanto conoces a Kamyla?</span>
+    </button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game">
+  <div class="top-bar">
+    <div class="player-tag">
+      <div class="player-avatar" id="p-avatar">🌸</div>
+      <div class="player-name" id="p-name">Kamyla</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-pill">✨ <span id="score">0</span> pts</div>
+      <div class="stat-pill">🔥 <span id="streak">0</span></div>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+
+  <div class="q-card">
+    <div class="q-num" id="q-num">Pregunta 1 de 10</div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+
+  <div class="options" id="options"></div>
+  <div class="open-input-wrap" id="open-wrap" style="display:none">
+    <span class="open-label">💬 Escribe tu respuesta aquí:</span>
+    <textarea class="open-input" id="open-input" placeholder="Lo que sientas de verdad..."></textarea>
+    <button class="open-submit" onclick="submitOpen()">Guardar respuesta →</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+  <button class="next-btn" id="next-btn" onclick="nextQ()">Siguiente →</button>
+</div>
+
+<!-- END -->
+<div id="end">
+  <span class="end-heart">💖</span>
+  <div class="end-title" id="end-title">¡Lo hiciste genial!</div>
+  <div class="end-score" id="end-score">10 / 10</div>
+  <div class="end-sub" id="end-sub"></div>
+  <div class="end-msg" id="end-msg"></div>
+  <div class="open-answers" id="open-answers-block" style="display:none">
+    <div class="open-answers-title">📝 Tus respuestas abiertas</div>
+    <div id="open-answers-list"></div>
+  </div>
+  <div class="end-btns">
+    <button class="btn-restart" onclick="restartGame()">Jugar de nuevo</button>
+    <button class="btn-switch" onclick="goSelector()">Cambiar jugador</button>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  kamyla: {
+    name: "Kamyla",
+    avatar: "🌸",
+    theme: "theme-kamyla",
+    questions: [
+      {
+        q: "¿Cómo nos hicimos novios?",
+        type: "multi",
+        opts: ["El 14 de febrero", "El 10 de octubre", "Un día de verano random", "Nos hicimos novios por mensaje"],
+        ans: 1,
+        feedback: { correct: "¡Correcto! El 10 de octubre, una fecha muy especial 🥹", wrong: "Fue el 10 de octubre, ¡una fecha que no se olvida! 💖" }
+      },
+      {
+        q: "¿Cómo le gusta más decirte a Isaac?",
+        type: "multi",
+        opts: ["Bebé y princesa", "Amor, corazón y suricatita", "Cariño y mi vida", "Solo por tu nombre"],
+        ans: 1,
+        feedback: { correct: "¡Sí! Amor, corazón y suricatita 🦡💜 qué ternura", wrong: "¡Amor, corazón y suricatita! Demasiado cute 🦡" }
+      },
+      {
+        q: "¿Qué le da pena decirte a Isaac todavía?",
+        type: "multi",
+        opts: ["Que te extraña mucho", "Que va al baño", "Que tiene miedo a algo", "Que está cansado"],
+        ans: 1,
+        feedback: { correct: "¡Exacto! Le da pena decirte que va al baño jajaja 😂", wrong: "¡Que va al baño! Demasiado tierno que le dé pena eso 😂" }
+      },
+      {
+        q: "¿Cuáles son los dos personajes favoritos de Isaac?",
+        type: "multi",
+        opts: ["Goku y Naruto", "Batman y Superman", "Ben 10 y Spider-Man", "Pikachu y Luffy"],
+        ans: 2,
+        feedback: { correct: "¡Correcto! Ben 10 y Spider-Man, todo un clásico 🕷️", wrong: "Son Ben 10 y Spider-Man, ¡un dúo legendario! 🕷️" }
+      },
+      {
+        q: "¿Cuáles son los dos aliens favoritos de Isaac en Ben 10?",
+        type: "multi",
+        opts: ["Diamante y Cuatro Brazos", "Frío y Fuego Pantanoso", "XLR8 y Heatblast", "Upgrade y Ghostfreak"],
+        ans: 1,
+        feedback: { correct: "¡Sí! Frío y Fuego Pantanoso 🔥❄️ buen gusto el de Isaac", wrong: "Son Frío y Fuego Pantanoso, ¡los dos extremos! 🔥❄️" }
+      },
+      {
+        q: "¿Por qué le gusta tanto Spider-Man a Isaac?",
+        type: "multi",
+        opts: ["Por los trajes tan cool", "Porque de niño le inspiraba confianza y lo motivaba", "Por las películas del MCU", "Porque un amigo se lo presentó"],
+        ans: 1,
+        feedback: { correct: "¡Exacto! De niño le inspiraba confianza y lo motivaba 🕷️ qué bonito eso", wrong: "De niño le inspiraba confianza y lo motivaba, ¡muy significativo! 🕷️" }
+      },
+      {
+        q: "¿Qué es lo que más le gusta a Isaac de ti?",
+        type: "open",
+        openLabel: "Esta es libre para ti, Kamyla 🌸 ¿Qué crees que le gusta más de ti a Isaac?",
+        feedback: { open: "Guardado 💖 seguro Isaac tiene mil razones más de las que imaginas" }
+      },
+      {
+        q: "¿Qué cambiarías de Isaac si pudieras?",
+        type: "open",
+        openLabel: "Sé honesta, Kamyla, es solo entre ustedes 💜",
+        feedback: { open: "Anotado 📝 las parejas que se dicen la verdad son las más fuertes" }
+      },
+      {
+        q: "¿Qué es lo que más le estresa a Isaac cuando sale?",
+        type: "multi",
+        opts: ["El tráfico y el ruido", "La gente", "Olvidar algo en casa", "El calor o el frío"],
+        ans: 1,
+        feedback: { correct: "¡Correcto! La gente 😅 introvertido confirmed", wrong: "¡La gente! Isaac es de los que prefiere la calma 😄" }
+      },
+      {
+        q: "¿Cuál fue el primer contacto físico que tuvieron y quién lo tuvo primero?",
+        type: "multi",
+        opts: ["Kamyla le dio un abrazo primero", "Isaac la tomó de la mano primero :3", "Se dieron un choque de manos al mismo tiempo", "Kamyla le tocó el hombro primero"],
+        ans: 1,
+        feedback: { correct: "¡Sí! Isaac fue el primero y le tomó la mano :3 qué valiente 🥹", wrong: "Fue Isaac, ¡le tomó la mano primero! :3 muy cute 🥹" }
+      }
+    ]
+  },
+
+  isaac: {
+    name: "Isaac",
+    avatar: "⚡",
+    theme: "theme-isaac",
+    questions: [
+      {
+        q: "¿Cuál es el color favorito de Kamyla?",
+        type: "multi",
+        opts: ["Rosa y blanco", "El morado, el verde y el negro", "Azul y dorado", "Rojo y naranja"],
+        ans: 1,
+        feedback: { correct: "¡Exacto! Morado, verde y negro, ¡qué combinación tan única como ella! 💜", wrong: "¡El morado, el verde y el negro! Un combo que la representa perfecto 💜" }
+      },
+      {
+        q: "¿Cuál fue su primera foto juntos?",
+        type: "multi",
+        opts: ["Una selfie que se tomaron solos", "Una que les tomó Andrea", "Una foto en un evento", "Una foto por videollamada"],
+        ans: 1,
+        feedback: { correct: "¡Correcto! La que les tomó Andrea 📸 hay que agradecerle", wrong: "¡Fue Andrea quien los inmortalizó! 📸 guardenla mucho" }
+      },
+      {
+        q: "¿Cuál es el emoji más usado de Kamyla?",
+        type: "multi",
+        opts: ["😂", "✨", "💖", "🥺"],
+        ans: 2,
+        feedback: { correct: "¡Sí! El 💖, ella te manda todo el amor en ese emoji", wrong: "¡Es el 💖! Y seguro cada uno es de verdad 💖" }
+      },
+      {
+        q: "¿Cuándo empezaron a hablar Isaac y Kamyla?",
+        type: "multi",
+        opts: ["A finales de septiembre de 2024", "A mediados de noviembre de 2024", "A principios de octubre de 2024", "En enero de 2025"],
+        ans: 2,
+        feedback: { correct: "¡Correcto! A principios de octubre del 2024, el inicio de todo 🌱", wrong: "¡Fue a principios de octubre de 2024! Ahí empezó la historia 🌱" }
+      },
+      {
+        q: "¿Quién mandó el primer mensaje?",
+        type: "multi",
+        opts: ["Isaac", "Kamyla", "Se mandaron uno al mismo tiempo", "Empezaron hablando en persona"],
+        ans: 1,
+        feedback: { correct: "¡Kamyla! Qué valiente ella, dio el primer paso 💪💖", wrong: "¡Fue Kamyla! Se merece todo el crédito por ese primer mensaje 💖" }
+      },
+      {
+        q: "¿Qué crees que los hace diferentes de otras parejas?",
+        type: "multi",
+        opts: ["Que se quieren muchísimo", "Que nunca se han peleado ni dejado de hablar", "Que tienen muchos gustos en común", "Que se conocieron de forma especial"],
+        ans: 1,
+        feedback: { correct: "¡Exacto! Nunca se han peleado ni dejado de hablar, eso es muy especial 🕊️", wrong: "¡Que nunca se han peleado ni dejado de hablar! Eso no es común 🕊️" }
+      },
+      {
+        q: "¿Cuáles son las metas que te gustaría que cumplieran juntos?",
+        type: "multi",
+        opts: ["Tener una casa propia", "Casarse, tener hijos y viajar", "Emprender un negocio juntos", "Vivir en otro país"],
+        ans: 1,
+        feedback: { correct: "¡Correcto! Casarse, tener hijos y viajar. Un sueño hermoso 🌍👨‍👩‍👧", wrong: "¡Casarse, tener hijos y viajar! Tres metas que valen todo 🌍" }
+      },
+      {
+        q: "¿Cuál crees que ha sido su mejor momento juntos hasta ahora?",
+        type: "multi",
+        opts: ["La primera cita", "Todos los momentos juntos", "Cuando se hicieron novios", "Un día en especial que recuerdas mucho"],
+        ans: 1,
+        feedback: { correct: "¡Exacto! Todos. Porque cada momento con ella es el mejor 🥹", wrong: "¡Todos los momentos! Esa respuesta lo dice todo 🥹" }
+      },
+      {
+        q: "Si pudieran viajar juntos a cualquier lugar, ¿a dónde elegiría Kamyla?",
+        type: "multi",
+        opts: ["París, la ciudad del amor", "Japón", "Nueva York", "Cancún o una playa"],
+        ans: 1,
+        feedback: { correct: "¡Japón! 🇯🇵 y la llevarías, ¿verdad? ✈️", wrong: "¡Japón! 🇯🇵 sería un viaje increíble para los dos ✈️" }
+      },
+      {
+        q: "¿Qué es lo que más te gusta hacer con Kamyla?",
+        type: "multi",
+        opts: ["Ver series y películas juntos", "Lo que sea, mientras estén juntos", "Salir a comer y pasear", "Hablar por horas de todo"],
+        ans: 1,
+        feedback: { correct: "¡Lo que sea mientras estén juntos! La respuesta más bonita posible 💖", wrong: "¡Lo que sea mientras estén juntos! Eso es amor de verdad 💖" }
+      }
+    ]
+  }
+};
+
+let current = null;
+let qIdx = 0, score = 0, streak = 0, answered = false;
+let openAnswers = [];
+
+function startGame(player) {
+  current = DATA[player];
+  qIdx = 0; score = 0; streak = 0; openAnswers = [];
+  document.body.className = current.theme;
+  document.getElementById('selector').style.display = 'none';
+  document.getElementById('end').style.display = 'none';
+  document.getElementById('end').classList.remove('visible');
+  document.getElementById('game').style.display = 'block';
+  document.getElementById('p-avatar').textContent = current.avatar;
+  document.getElementById('p-name').textContent = current.name;
+  loadQ();
+}
+
+function loadQ() {
+  answered = false;
+  const q = current.questions[qIdx];
+  document.getElementById('q-num').textContent = `Pregunta ${qIdx+1} de ${current.questions.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('prog').style.width = (qIdx / current.questions.length * 100) + '%';
+
+  const optsEl = document.getElementById('options');
+  const openWrap = document.getElementById('open-wrap');
+  optsEl.innerHTML = '';
+
+  if(q.type === 'open') {
+    optsEl.style.display = 'none';
+    openWrap.style.display = 'block';
+    document.getElementById('open-input').value = '';
+    document.getElementById('open-input').disabled = false;
+    document.querySelector('.open-submit').style.display = 'block';
+    document.querySelector('.open-submit').disabled = false;
+    document.querySelector('.open-label').textContent = q.openLabel || '💬 Escribe tu respuesta:';
+  } else {
+    optsEl.style.display = 'grid';
+    openWrap.style.display = 'none';
+    const letters = ['A','B','C','D'];
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+      btn.onclick = () => checkAns(i);
+      optsEl.appendChild(btn);
+    });
+  }
+}
+
+function checkAns(chosen) {
+  if(answered) return;
+  answered = true;
+  const q = current.questions[qIdx];
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach((b,i) => {
+    b.disabled = true;
+    if(i === q.ans) b.classList.add('correct');
+    else if(i === chosen) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  if(chosen === q.ans) {
+    score++;
+    streak++;
+    fb.innerHTML = `<span class="emoji">✅</span> ${q.feedback.correct}`;
+  } else {
+    streak = 0;
+    fb.innerHTML = `<span class="emoji">❌</span> ${q.feedback.wrong}`;
+  }
+  fb.classList.add('visible');
+  document.getElementById('score').textContent = score;
+  document.getElementById('streak').textContent = streak;
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function submitOpen() {
+  const val = document.getElementById('open-input').value.trim();
+  if(!val) return;
+  const q = current.questions[qIdx];
+  openAnswers.push({ q: q.q, a: val });
+  document.getElementById('open-input').disabled = true;
+  document.querySelector('.open-submit').style.display = 'none';
+  const fb = document.getElementById('feedback');
+  fb.innerHTML = `<span class="emoji">💖</span> ${q.feedback.open}`;
+  fb.classList.add('visible');
+  document.getElementById('next-btn').style.display = 'block';
+  answered = true;
+}
+
+function nextQ() {
+  qIdx++;
+  if(qIdx >= current.questions.length) { showEnd(); return; }
+  loadQ();
+}
+
+function showEnd() {
+  document.getElementById('game').style.display = 'none';
+  const end = document.getElementById('end');
+  end.style.display = 'block';
+  end.classList.add('visible');
+
+  const total = current.questions.filter(q => q.type !== 'open').length;
+  const pct = score / total;
+
+  document.getElementById('end-score').textContent = `${score} / ${total}`;
+
+  let title, msg, sub;
+  if(pct === 1) {
+    title = "¡Perfecto! 🌟";
+    sub = "Conoces muy bien a tu persona favorita";
+    msg = "Wow, respondiste todo perfecto. Eso no pasa por casualidad, pasa porque pones atención, porque te importa, porque lo quieres de verdad. Eso vale muchísimo 💖";
+  } else if(pct >= 0.7) {
+    title = "¡Muy bien! 💫";
+    sub = "Claramente le pones atención";
+    msg = "No es fácil conocer así a alguien, y tú lo estás haciendo muy bien. Cada respuesta correcta es una prueba de que estás presente y que te importa. Sigan conociéndose 🥹";
+  } else if(pct >= 0.4) {
+    title = "¡Vas muy bien! 🌱";
+    sub = "Todavía hay cositas por descubrir";
+    msg = "Conocer a alguien de verdad lleva tiempo, y ustedes apenas están empezando esa aventura tan bonita. Lo importante es que quieres saber más, y eso ya dice mucho de ti 💜";
+  } else {
+    title = "¡Aún hay mucho por conocer! 🎭";
+    sub = "La aventura de conocerse sigue";
+    msg = "Tranquilo/a, conocer a alguien es un proceso lindo que se construye día a día. Cada conversación, cada momento juntos los va acercando más. ¡Sigan platicando! 💖";
+  }
+
+  document.getElementById('end-title').textContent = title;
+  document.getElementById('end-sub').textContent = sub;
+  document.getElementById('end-msg').textContent = msg;
+  document.getElementById('prog').style.width = '100%';
+
+  if(openAnswers.length > 0) {
+    const block = document.getElementById('open-answers-block');
+    const list = document.getElementById('open-answers-list');
+    block.style.display = 'block';
+    list.innerHTML = openAnswers.map(a => `
+      <div class="open-answer-item">
+        <div class="open-answer-q">${a.q}</div>
+        <div class="open-answer-a">${a.a}</div>
+      </div>
+    `).join('');
+  } else {
+    document.getElementById('open-answers-block').style.display = 'none';
+  }
+}
+
+function restartGame() {
+  const player = current.name.toLowerCase();
+  document.getElementById('end').style.display = 'none';
+  document.getElementById('end').classList.remove('visible');
+  startGame(player);
+}
+
+function goSelector() {
+  document.getElementById('end').style.display = 'none';
+  document.getElementById('end').classList.remove('visible');
+  document.getElementById('game').style.display = 'none';
+  document.body.className = 'theme-kamyla';
+  document.getElementById('selector').style.display = 'block';
+}
+</script>
+</body>
+</html>
